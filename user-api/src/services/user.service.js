@@ -1,34 +1,35 @@
-import { v4 as uuidv4 } from 'uuid';
+import { User } from '../models/user.js';
 
 class UserService {
-  users = new Map(); // The requested In-Memory HashMap
-
-  create(input) {
-    const newUser = { id: uuidv4(), ...input };
-    this.users.set(newUser.id, newUser);
-    return newUser;
+  // Fetch all users from the database
+  async getAllUsers() {
+    return await User.findAll();
   }
 
-  findAll() {
-    return Array.from(this.users.values());
+  // Find a specific user by their ID
+  async getUserById(id) {
+    return await User.findByPk(id);
   }
 
-  findById(id) {
-    return this.users.get(id) || null;
+  // Insert a new user record
+  async createUser(userData) {
+    return await User.create(userData);
   }
 
-  update(id, input) {
-    const user = this.users.get(id);
+  // Update an existing user profile
+  async updateUser(id, updateData) {
+    const user = await User.findByPk(id);
     if (!user) return null;
-
-    const updatedUser = { ...user, ...input };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+    return await user.update(updateData);
   }
 
-  delete(id) {
-    return this.users.delete(id);
+  // Delete a user from the database
+  async deleteUser(id) {
+    const user = await User.findByPk(id);
+    if (!user) return false;
+    await user.destroy();
+    return true;
   }
 }
 
-export const userService = new UserService();
+export default new UserService();
